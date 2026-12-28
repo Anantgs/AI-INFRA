@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "method": "median and median absolute deviation",
+  "services": {
+    "compute": {
+      "median": 101.0,
+      "mad": 2.0,
+      "margin": 20.200000000000003,
+      "samples": 14
+    },
+    "database": {
+      "median": 55.0,
+      "mad": 1.0,
+      "margin": 11.0,
+      "samples": 14
+    },
+    "storage": {
+      "median": 30.0,
+      "mad": 1.0,
+      "margin": 6.0,
+      "samples": 14
+    }
+  }
+}
