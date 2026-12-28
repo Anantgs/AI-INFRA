@@ -1,10 +1,10 @@
-# CPU & GPU Learning Lab
+# 🚀 CPU & GPU Learning Lab
 
 > **The goal:** follow a tiny model from data to prediction, then see what changes when a GPU has more work to do.
 
 This hands-on lab learns `target = 2 × input + 1` from a small CSV file, saves and reloads the trained model, and compares CPU and GPU execution. A second experiment uses synthetic batches to make GPU activity visible. It is separate from the cost anomaly detector.
 
-### Your learning path
+### 🗺️ Your learning path
 
 | Stage | Topic | Where we are |
 |---|---|---|
@@ -16,7 +16,7 @@ This hands-on lab learns `target = 2 × input + 1` from a small CSV file, saves 
 | 6 | Distributed computing | Later |
 | 7 | Production operations and cost | Later |
 
-### What's in this folder?
+### 📁 What's in this folder?
 
 | File | Purpose |
 |---|---|
@@ -26,7 +26,7 @@ This hands-on lab learns `target = 2 × input + 1` from a small CSV file, saves 
 | `batch_experiment.py` | Explores larger GPU batches and memory use |
 | `.venv/` | Isolated WSL Python environment with PyTorch |
 
-## The model at a glance
+## 🧠 The model at a glance
 
 ```mermaid
 flowchart LR
@@ -34,11 +34,17 @@ flowchart LR
     B --> C["Save learned weights<br/>model-*.pt"]
     C --> D["Reload the model"]
     D --> E["Predict input 11<br/>≈ 23"]
+    classDef data fill:#dbeafe,stroke:#2563eb,color:#172554;
+    classDef train fill:#dcfce7,stroke:#16a34a,color:#052e16;
+    classDef result fill:#fef3c7,stroke:#d97706,color:#451a03;
+    class A data;
+    class B,C,D train;
+    class E result;
 ```
 
 **Try the pattern yourself:** for input `3`, the target is `2 × 3 + 1 = 7`. For a new input `11`, the expected result is `23`. The model sees the examples in the CSV and learns an approximation of this relationship; it is not programmed with the answer for `11`.
 
-## Experiment 1: tiny model on CPU and GPU
+## 🧪 Experiment 1: tiny model on CPU and GPU
 
 The lab uses its isolated Python environment with a PyTorch build that supports your NVIDIA GPU. Run:
 
@@ -61,7 +67,7 @@ These are example readings from one run each, not a general CPU/GPU ranking. The
 
 If CUDA is unavailable, the script reports that explicitly. Check `nvidia-smi` and `.venv/bin/python -c 'import torch; print(torch.__version__, torch.cuda.is_available())'` inside the same environment.
 
-## Experiment 2: give the GPU more work
+## ⚡ Experiment 2: give the GPU more work
 
 `batch_experiment.py` trains a slightly larger model on a reusable synthetic batch. It lets you compare the amount of work done in each step without changing the original tiny model or its saved files. A batch is the group of examples processed in one training step.
 
@@ -98,7 +104,7 @@ For a longer run that is easier to observe in `nvidia-smi`:
 
 One observed run processed `8,192 × 10,000 = 81,920,000` example presentations in `8.802 s` and reported a peak of `82.4 MiB` for live PyTorch tensors.
 
-## Understanding batches and VRAM
+## 📚 Understanding batches and VRAM
 
 Think of a huge book and a small desk. You don’t put the whole book on the desk. You bring one small set of pages, work on them, then bring the next set. The full book is the dataset. The small set of pages is the batch. And the desk is VRAM. The desk also needs room for the model and its working-out. So VRAM limits how much can be worked on at one time, not how much data can exist overall.
 
@@ -108,13 +114,19 @@ flowchart LR
     B --> C["Desk: GPU VRAM<br/>Batch + model + working memory"]
     C --> D["Training step<br/>Update model parameters"]
     D --> B
+    classDef dataset fill:#dbeafe,stroke:#2563eb,color:#172554;
+    classDef batch fill:#fef3c7,stroke:#d97706,color:#451a03;
+    classDef gpu fill:#ede9fe,stroke:#7c3aed,color:#2e1065;
+    class A dataset;
+    class B batch;
+    class C,D gpu;
 ```
 
 **Example:** A dataset may contain 100,000 examples while a batch contains 1,000. A pipeline could bring those examples to the GPU in 100 batches. The full dataset need not fit in VRAM, but each batch and the model's working memory must fit at the same time.
 
 In the batch experiment, a single synthetic batch is created on the GPU and reused at every step. A real data pipeline can load successive batches from a larger dataset stored in system memory or on disk. The amount that fits depends on the model, batch, intermediate values, optimizer state, and other GPU memory usage.
 
-## Example GPU monitoring output
+## 📊 Example GPU monitoring output
 
 Run `/usr/lib/wsl/lib/nvidia-smi -l 1` in WSL to refresh GPU readings once per second. The following is one actual snapshot captured during the 8,192-example, 10,000-step batch experiment on December 27, 2026:
 
@@ -143,43 +155,170 @@ Sun Dec 27 11:55:42 2026
 
 In this sample, `1073MiB / 16311MiB` is total device memory used versus available, `98%` is sampled GPU utilization, and `58C` is the reported GPU temperature. The Python process was visible, although per-process GPU memory was `N/A` in this WSL output. Values change over time; this is an example, not the current state. High utilization alone does not prove the workload is optimally using every GPU resource.
 
-## Glossary
+## 📖 Glossary: concepts at a glance
 
-### Data and learning
+> 🟦 **Blue** = data and training · 🟪 **Purple** = GPU and hardware · 🟨 **Yellow** = performance
 
-- **Dataset:** A collection of examples used for training or evaluation. `data.csv` contains 10 examples for the tiny model. The batch experiment instead generates synthetic data in memory.
-- **Example (or sample):** One input and its expected output. In `data.csv`, input `1` and target `3` form one example.
-- **Feature:** An input value describing an example. The tiny model has one input feature; each synthetic example in the batch experiment has 512 features.
-- **Target (or label):** The expected output used to calculate training error. For the tiny model, input `1` has target `3`.
-- **Model:** A mathematical function with adjustable values that learns a relationship from data. The tiny model learns to approximate `target = 2 × input + 1`.
-- **Parameters (weights and biases):** The adjustable values inside a model. Training updates them to reduce the loss.
-- **Prediction:** The output produced by the model for an input. After training, the tiny model predicts approximately `23` for input `11`.
-- **Training:** Repeatedly computing predictions and adjusting model parameters using the error measured by a loss function.
-- **Batch:** A group of examples processed together in one training step. A batch size of 8,192 means 8,192 examples are processed in each step.
-- **Step (or iteration):** One pass through a batch followed by one optimizer update. The batch experiment reuses the same synthetic batch at every step; 10,000 steps with a batch size of 8,192 count 81,920,000 example presentations, not unique examples.
-- **Epoch:** One complete pass through the training dataset. In `train.py`, the full 10-example dataset is used in each step, so one epoch corresponds to one step. With multiple batches per dataset, one epoch normally contains multiple steps. `batch_experiment.py` reports steps, not epochs.
-- **Loss:** A number measuring the difference between predictions and targets; training aims to reduce it. These scripts use mean squared error, which averages squared prediction errors. A low training loss on reused examples does not establish performance on unseen data.
-- **Optimizer:** The procedure that updates parameters based on the calculated loss. These scripts use stochastic gradient descent (SGD).
-- **Learning rate:** A setting controlling the size of optimizer updates. It influences how training progresses and how stable it is.
+### 🟦 Data and learning
 
-**Batch versus epoch example:** A dataset of 10 examples split into batches of 5 takes two training steps to complete one epoch. Running three epochs means six steps and 30 example presentations. In `train.py`, all 10 examples are used together, so one step equals one epoch.
+#### 🟦 Dataset
 
-**Loss example:** If targets are `[3, 5]` and predictions are `[2, 5]`, the squared errors are `[1, 0]`; their mean is `0.5`. This is a training error on those examples, not proof that the model will predict new data well.
+> A collection of examples used for training or evaluation.
 
-### Hardware and measurement
+**Example:** `data.csv` contains 10 examples. The batch experiment generates synthetic data in memory.
 
-- **CPU:** A general-purpose processor well suited to varied tasks and small workloads.
-- **GPU:** A processor designed for many parallel calculations. Large batches and matrix operations can provide more parallel work for it.
-- **CUDA:** NVIDIA's platform for running supported computations on its GPUs. In this lab, PyTorch uses CUDA when `--device cuda` is selected.
-- **VRAM:** Memory on the GPU, used to hold data, model parameters, and intermediate results. It is separate from ordinary system RAM.
-- **Allocated GPU memory:** GPU memory currently occupied by PyTorch tensors. The scripts report peak allocated memory in MiB (mebibytes).
-- **Reserved GPU memory:** GPU memory managed by PyTorch's allocator, including allocated memory and cached blocks. Device-wide usage from `nvidia-smi` also includes other processes and GPU runtime overhead.
-- **GPU utilization:** The percentage of a sampling period during which one or more GPU kernels were running. High utilization alone does not establish that every GPU resource is fully used or that a workload is optimized.
-- **Warm-up:** Untimed steps run before measurement so one-time setup is less likely to distort the measured training loop. The batch experiment performs five warm-up steps.
-- **Latency:** Time taken to complete an individual operation or batch. The total measured loop time divided by measured steps is an average step time, not necessarily the latency of an individual prediction.
-- **Throughput:** The amount of work completed per unit of time, such as examples processed per second. For the batch experiment, divide examples processed by measured training-loop seconds.
-- **Bottleneck:** The part of a workload that most limits its speed, such as computation, memory transfers, or data loading. A utilization number alone cannot identify the bottleneck.
+#### 🟦 Example (or sample)
 
-**Throughput example:** The observed longer batch run processed 81,920,000 example presentations in 8.802 seconds. Dividing gives about **9.3 million presentations per second** during the timed loop. This measures repeated synthetic examples and excludes startup, data creation, and warm-up.
+> One input and its expected output.
 
-**Memory example:** In the same run, PyTorch reported 82.4 MiB peak tensor allocation and 116 MiB peak reserved memory; the monitoring snapshot showed 1,073 MiB of total GPU memory in use. These figures measure different things, so they should not be added together or treated as the same number.
+**Example:** Input `1` and target `3` form one example in `data.csv`.
+
+#### 🟦 Feature
+
+> An input value describing an example.
+
+**Example:** The tiny model has one input feature; each synthetic example in the batch experiment has 512.
+
+#### 🟦 Target (or label)
+
+> The expected output used to calculate training error.
+
+**Example:** For input `1`, the target is `3`.
+
+#### 🟦 Model
+
+> A mathematical function with adjustable values that learns a relationship from data.
+
+**Example:** The tiny model learns to approximate `target = 2 × input + 1`.
+
+#### 🟦 Parameters: weights and biases
+
+> Adjustable values inside a model. Training updates them to reduce loss.
+
+**Example:** Since `train.py` divides inputs and targets by 10, the learned weight and bias approach `2` and `0.1` on that scaled data.
+
+#### 🟦 Prediction
+
+> The output produced by a model for an input.
+
+**Example:** After training, input `11` produces a prediction near `23`.
+
+#### 🟦 Training
+
+> Repeatedly make predictions, measure their error, and adjust the model's parameters.
+
+**Example:** `train.py` repeats this process for 500 epochs by default.
+
+#### 🟦 Batch
+
+> A group of examples processed together in one training step.
+
+**Example:** A batch size of `8,192` means 8,192 examples are processed in each step.
+
+#### 🟦 Step (or iteration)
+
+> One pass through a batch followed by one optimizer update.
+
+**Example:** The batch experiment reuses the same synthetic batch. `10,000` steps of `8,192` examples count `81,920,000` example presentations, not unique examples.
+
+#### 🟦 Epoch
+
+> One complete pass through the training dataset.
+
+**Example:** `train.py` uses all 10 examples in each step, so one step is one epoch. Multiple batches normally mean multiple steps per epoch. The batch experiment reports steps, not epochs.
+
+#### 🟦 Loss
+
+> A number measuring the difference between predictions and targets; training aims to reduce it.
+
+**Example:** These scripts use mean squared error. Low training loss on reused examples does not establish performance on unseen data.
+
+#### 🟦 Optimizer
+
+> A procedure that updates model parameters based on calculated gradients.
+
+**Example:** Both scripts use stochastic gradient descent, or `SGD`.
+
+#### 🟦 Learning rate
+
+> A setting that controls the size of optimizer updates and influences training stability.
+
+**Example:** `train.py` uses a learning rate of `0.1`; the batch experiment uses `0.001`.
+
+> 💡 **Batch versus epoch:** A dataset of 10 examples split into batches of 5 takes two training steps to complete one epoch. Three epochs mean six steps and 30 example presentations. In `train.py`, all 10 examples are used together, so one step equals one epoch.
+
+> 💡 **Loss example:** If targets are `[3, 5]` and predictions are `[2, 5]`, the squared errors are `[1, 0]`; their mean is `0.5`. This does not prove the model will predict new data well.
+
+### 🟪 Hardware and GPU memory
+
+#### 🟪 CPU
+
+> A general-purpose processor well suited to varied tasks and small workloads.
+
+**Example:** The CPU completed the tiny model's training loop in `0.1821 s` in one run.
+
+#### 🟪 GPU
+
+> A processor designed for many parallel calculations.
+
+**Example:** Larger batches and matrix operations can offer your RTX 5060 Ti more parallel work.
+
+#### 🟪 CUDA
+
+> NVIDIA's platform for running supported computations on its GPUs.
+
+**Example:** Select the GPU in the tiny model with `--device cuda`.
+
+#### 🟪 VRAM
+
+> GPU memory used to hold data, model parameters, and intermediate results; it is separate from system RAM.
+
+**Example:** Your GPU reported `16,311 MiB` total in the monitoring snapshot above.
+
+#### 🟪 Allocated GPU memory
+
+> GPU memory currently occupied by PyTorch tensors.
+
+**Example:** The larger-batch run reported a peak of `82.4 MiB` for live tensors.
+
+#### 🟪 Reserved GPU memory
+
+> Memory managed by PyTorch's allocator, including allocated memory and cached blocks.
+
+**Example:** The larger-batch run reported `116 MiB` peak reserved. Device-wide `nvidia-smi` usage also includes other processes and runtime overhead.
+
+### 🟨 Performance and measurement
+
+#### 🟨 GPU utilization
+
+> The percentage of a sampling period during which one or more GPU kernels were running.
+
+**Example:** The monitor showed `98%` during an active sample. This alone does not prove every GPU resource was fully used or the workload was optimized.
+
+#### 🟨 Warm-up
+
+> Untimed steps performed before measuring to reduce the influence of one-time setup.
+
+**Example:** The batch experiment performs five warm-up steps.
+
+#### 🟨 Latency
+
+> The time taken to complete an operation or batch.
+
+**Example:** Loop time divided by measured steps gives an average step time, not necessarily individual prediction latency.
+
+#### 🟨 Throughput
+
+> The amount of work completed per unit of time.
+
+**Example:** Divide example presentations by measured seconds to find presentations per second.
+
+#### 🟨 Bottleneck
+
+> The part of a workload that most limits its speed.
+
+**Example:** Computation, memory transfers, or data loading may be the limiting factor. Utilization alone cannot identify which one.
+
+> 💡 **Throughput example:** The longer run processed 81,920,000 example presentations in 8.802 seconds: about **9.3 million presentations per second** during the timed loop. These are repeated synthetic examples; startup, data creation, and warm-up are excluded.
+
+> 💡 **Memory example:** PyTorch reported 82.4 MiB peak tensor allocation and 116 MiB peak reserved memory; the monitoring snapshot showed 1,073 MiB of total GPU memory in use. These figures measure different things, so do not add them together.
