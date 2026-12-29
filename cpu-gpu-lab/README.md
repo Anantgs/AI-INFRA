@@ -195,7 +195,32 @@ In this sample, `1073MiB / 16311MiB` is total device memory used versus availabl
 
 > Adjustable values inside a model. Training updates them to reduce loss.
 
-**Example:** Since `train.py` divides inputs and targets by 10, the learned weight and bias approach `2` and `0.1` on that scaled data.
+**🚕 A tiny example: predicting a cab fare**
+
+Imagine a simple model that estimates a fare using the distance travelled:
+
+```text
+fare = base_fee + (per_km × distance)
+```
+
+Here, `base_fee` and `per_km` are the **parameters**. The distance is the input; the fare is the model's prediction. For example, suppose the model has learned these values:
+
+| Parameter | Role | Example value |
+|---|---|---:|
+| `base_fee` | The starting amount (like a **bias**) | ₹50 |
+| `per_km` | The amount added per kilometre (like a **weight**) | ₹12/km |
+
+For a **5 km** trip, the predicted fare would be:
+
+```text
+₹50 + (₹12/km × 5 km) = ₹110
+```
+
+During training, the model can adjust `base_fee` and `per_km` using examples of distances and fares. A real fare may also depend on time, demand, tolls, or other factors; this is a deliberately simple example.
+
+💡 **The connection to neural networks:** A neural network also learns numbers called weights and biases. They are arranged across layers, and their combination with nonlinear operations lets the network learn more complex relationships. Large models can have millions or billions of parameters.
+
+**In our lab:** Since `train.py` divides inputs and targets by 10, its learned weight and bias approach `2` and `0.1` on that scaled data.
 
 #### 🟦 Prediction
 
