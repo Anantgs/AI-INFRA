@@ -49,7 +49,7 @@ flowchart LR
 The lab uses its isolated Python environment with a PyTorch build that supports your NVIDIA GPU. Run:
 
 ```bash
-cd /mnt/d/AI-PRACTICLES/cpu-gpu-lab
+cd /mnt/d/AI-PRACTICLES/01-cpu-gpu-lab
 .venv/bin/python train.py --device cpu
 .venv/bin/python train.py --device cuda
 ```
@@ -80,7 +80,7 @@ In one WSL terminal, watch your GPU (press Ctrl+C to stop):
 In a second terminal, compare two batch sizes. Both runs use 300 measured steps and five warm-up steps:
 
 ```bash
-cd /mnt/d/AI-PRACTICLES/cpu-gpu-lab
+cd /mnt/d/AI-PRACTICLES/01-cpu-gpu-lab
 .venv/bin/python batch_experiment.py --batch-size 512 --steps 300
 .venv/bin/python batch_experiment.py --batch-size 8192 --steps 300
 ```

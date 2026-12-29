@@ -2,7 +2,7 @@
 
 > **Stage 3:** Explore how batch size changes training time, throughput, and GPU memory on your RTX 5060 Ti.
 
-This lab follows `cpu-gpu-lab`, which covered data, a small model, CUDA, GPU utilization, and VRAM. This experiment runs locally with synthetic data; it does not need cloud services, containers, or Kubernetes.
+This lab follows `01-cpu-gpu-lab`, which covered data, a small model, CUDA, GPU utilization, and VRAM. This experiment runs locally with synthetic data; it does not need cloud services, containers, or Kubernetes.
 
 ## 🧭 Our first question
 
@@ -66,21 +66,21 @@ Each run processes **1,048,576 example presentations** by default. This equals 1
 From WSL, use the Python environment already installed for Stage 2:
 
 ```bash
-cd /mnt/d/AI-PRACTICLES/workload-performance-lab
-../cpu-gpu-lab/.venv/bin/python benchmark.py
+cd /mnt/d/AI-PRACTICLES/02-workload-performance-lab
+../01-cpu-gpu-lab/.venv/bin/python benchmark.py
 ```
 
 The program prints progress and a comparison table, then saves individual runs and environment details to a uniquely named JSON file in `results/`. Existing result files are not overwritten. To repeat a lighter exercise, use:
 
 ```bash
-../cpu-gpu-lab/.venv/bin/python benchmark.py --examples 262144 --repeats 3
+../01-cpu-gpu-lab/.venv/bin/python benchmark.py --examples 262144 --repeats 3
 ```
 
 The `--examples` value must be divisible by 8,192. If CUDA is not available, check:
 
 ```bash
 /usr/lib/wsl/lib/nvidia-smi
-../cpu-gpu-lab/.venv/bin/python -c 'import torch; print(torch.__version__, torch.cuda.is_available())'
+../01-cpu-gpu-lab/.venv/bin/python -c 'import torch; print(torch.__version__, torch.cuda.is_available())'
 ```
 
 To watch the GPU in a second terminal while the experiment runs:
@@ -225,8 +225,125 @@ Press `Ctrl+C` to stop monitoring. One-second samples can miss short runs.
 - Batch sizes run in a fixed order. GPU clocks, temperature, other workloads, and allocator caching can affect results; reserved memory may remain cached across runs. The recorded peak allocation and reserved memory are process measurements, not total device VRAM.
 - A large batch can improve throughput while increasing average step time or memory. Higher utilization alone does not identify a bottleneck. This small synthetic model does not predict performance for every real workload.
 
+## 🚚 Experiment 2: where does the data come from?
+
+### 🎯 Why are we doing this?
+
+The first experiment put all the data in GPU memory **before** starting the timer. That helped us study batch size, but it didn't include the journey data might take in a real training job.
+
+This experiment asks: **Does getting data to the GPU noticeably affect how long training takes?** We keep the model, input values, batch size, number of examples, and training steps the same, then change the path each batch follows. The result can suggest where to investigate when training is slow; it doesn't prove on its own that the GPU was waiting.
+
+### 🍳 A kitchen analogy
+
+Imagine preparing a meal:
+
+| Computer concept | Kitchen analogy | What it holds |
+|---|---|---|
+| 🟨 File on storage | Ingredients in a cupboard | Data saved as a file |
+| 🟦 CPU memory (RAM) | Ingredients on the kitchen counter | Data available to CPU programs |
+| 🟪 GPU memory (VRAM) | A small work surface next to the cook | Data and model values the GPU is working on |
+
+Before the GPU trains on a batch, that batch must be available in VRAM. If it starts in a file or in CPU memory, it goes through additional steps:
+
+```mermaid
+flowchart LR
+    F["🟨 File-backed data<br/>Cupboard"] --> C["🟦 CPU memory<br/>Kitchen counter"]
+    C --> G["🟪 GPU memory<br/>Work surface"]
+    G --> T["🟩 Training<br/>Process the batch"]
+    classDef file fill:#fef3c7,stroke:#d97706,color:#451a03;
+    classDef cpu fill:#dbeafe,stroke:#2563eb,color:#172554;
+    classDef gpu fill:#ede9fe,stroke:#7c3aed,color:#2e1065;
+    classDef train fill:#dcfce7,stroke:#16a34a,color:#052e16;
+    class F file;
+    class C cpu;
+    class G gpu;
+    class T train;
+```
+
+> 💡 **Important:** The diagram shows possible paths. The GPU-resident case starts at the GPU-memory box; the CPU-transfer case starts at CPU memory; and the file-backed case starts with the file-backed array.
+
+### 🧪 How does the script put data in each place?
+
+All three modes use the **same synthetic values**. The snippets below come from `data_pipeline_benchmark.py`; the script defines the names and constants around them.
+
+#### 🟦 1. Create data in CPU memory
+
+```python
+cpu_data = torch.randn(DATASET_SIZE, FEATURES + 1)
+cpu_data[:, FEATURES] = 2 * cpu_data[:, 0] + 1
+```
+
+By default, this creates the tensor in **CPU memory**. Here, `DATASET_SIZE` is `32,768` and `FEATURES` is `256`; the extra column stores the target. Think: **put the ingredients on the counter**.
+
+#### 🟪 2. Copy data to GPU memory
+
+```python
+gpu_data = cpu_data.to(device)  # device is cuda:0
+```
+
+This creates a copy in **GPU memory (VRAM)**. Think: **move the ingredients onto the GPU's work surface**. For `gpu_resident`, this copy happens before timing, and the measured loop selects batches from `gpu_data`.
+
+For `cpu_transfer`, the measured loop selects a CPU batch and transfers it to the GPU on each step:
+
+```python
+batch = cpu_data[offset:offset + BATCH_SIZE].to(device)
+```
+
+#### 🟨 3. Save data to a file and read batches
+
+```python
+np.save(dataset_path, cpu_data.numpy(), allow_pickle=False)
+file_data = np.load(dataset_path, mmap_mode="r", allow_pickle=False)
+```
+
+The script saves the same data to a temporary file, then opens a **file-backed array**. In the measured `file_backed` loop, it copies a batch into ordinary CPU memory and transfers it to the GPU:
+
+```python
+batch = torch.from_numpy(
+    np.array(file_data[offset:offset + BATCH_SIZE], copy=True)
+).to(device)
+```
+
+Think: **get a batch from the cupboard, put it on the counter, then move it to the GPU's work surface**. The operating system may keep file data in RAM, so a file-backed access does not guarantee a physical disk read. The temporary file is created before timing and removed when the experiment finishes normally.
+
+### 🔁 Compare the three paths
+
+| Mode | What happens during the timed loop? |
+|---|---|
+| `gpu_resident` | Select a batch already in GPU memory. |
+| `cpu_transfer` | Select a batch in CPU memory and copy it to the GPU. |
+| `file_backed` | Copy a batch from a file-backed array into CPU memory, then copy it to the GPU. |
+
+Run the experiment in WSL:
+
+```bash
+cd /mnt/d/AI-PRACTICLES/02-workload-performance-lab
+../01-cpu-gpu-lab/.venv/bin/python data_pipeline_benchmark.py
+```
+
+Each mode processes **262,144 example presentations** in batches of **1,024**, repeated three times. The same **32,768 synthetic examples** are reused; the five warm-up steps happen separately. Every repeat starts a model with the same seed. The program prints the elapsed time, average step time, and presentations per second, then saves the individual runs to a new `results/data-pipeline-*.json` file.
+
+> 🟨 **What the numbers include:** The timed loop includes training and, where applicable, selecting/copying batches from CPU or file-backed memory to the GPU. Dataset creation, writing the temporary data file, opening its mapping, model initialization, and warm-up are excluded. The GPU is synchronized before and after timing.
+
+> 🟪 **File-backed does not necessarily mean a physical disk read:** The dataset is stored in a temporary file in WSL's temporary directory. The operating system may serve some or all of it from its page cache, especially because examples are reused. This is a comparison of input paths, **not a cold-disk or storage-device benchmark**. The temporary file is removed when the run finishes normally.
+
+The modes run in a fixed order, and differences include Python, allocation, memory copying, and transfer overhead—not just one isolated cost. Other activity, GPU clocks, and OS caching can affect the result. A longer end-to-end time suggests where to investigate; it doesn't by itself prove the GPU was idle or identify the only bottleneck. For a shorter test, add `--examples 32768 --repeats 1`.
+
+### 📊 First data-pipeline results
+
+On the RTX 5060 Ti, the first run gave these medians across three repetitions per mode:
+
+| Input path | Median loop time | Median step time | Median throughput |
+|---|---:|---:|---:|
+| GPU-resident | 0.254 s | 0.993 ms | 1,031,629 examples/s |
+| CPU transfer | 0.261 s | 1.018 ms | 1,005,422 examples/s |
+| File-backed | 0.257 s | 1.003 ms | 1,020,731 examples/s |
+
+All nine repetitions produced the same final training loss (about `3.3199`) for these controlled inputs and settings. The times are close and the file-backed repetitions varied, so this run alone does not establish a reliable ranking or prove a bottleneck. The operating system may have served file-backed data from cache. The [saved report](results/data-pipeline-20261229T004355-454245Z.json) contains every repetition and the experiment settings.
+
 ## 📁 Files
 
 - `benchmark.py` — runs the experiment and prints a summary.
+- `data_pipeline_benchmark.py` — compares GPU-resident, CPU-transfer, and file-backed inputs.
 - `results/` — timestamped JSON reports, one per invocation.
 - `README.md` — instructions, explanations, and examples.

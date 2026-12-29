@@ -1,0 +1,100 @@
+{
+  "created_utc": "2026-12-29T00:48:05.360132+00:00",
+  "gpu": "NVIDIA GeForce RTX 5060 Ti",
+  "pytorch": "2.11.0+cu128",
+  "cuda_runtime": "12.8",
+  "python": "3.10.22",
+  "numpy": "2.2.6",
+  "dataset_size": 32768,
+  "features": 256,
+  "batch_size": 1024,
+  "examples_per_run": 262144,
+  "steps_per_run": 256,
+  "repeats": 3,
+  "warmup_steps": 5,
+  "notes": [
+    "file-backed data can be served by the OS page cache",
+    "temporary file created in WSL temp directory",
+    "dataset creation, file writing and opening, and warm-up excluded from timing"
+  ],
+  "results": [
+    {
+      "mode": "gpu_resident",
+      "runs": [
+        {
+          "seconds": 0.20623294899996836,
+          "mean_step_ms": 0.8055974570311264,
+          "examples_per_second": 1271106.2964048495,
+          "final_loss": 3.3199098110198975
+        },
+        {
+          "seconds": 0.18703216099947895,
+          "mean_step_ms": 0.7305943789042146,
+          "examples_per_second": 1401598.519736562,
+          "final_loss": 3.3199098110198975
+        },
+        {
+          "seconds": 0.17908117099977972,
+          "mean_step_ms": 0.6995358242178895,
+          "examples_per_second": 1463827.819175487,
+          "final_loss": 3.3199098110198975
+        }
+      ],
+      "median_seconds": 0.18703216099947895,
+      "median_step_ms": 0.7305943789042146,
+      "median_examples_per_second": 1401598.519736562
+    },
+    {
+      "mode": "cpu_transfer",
+      "runs": [
+        {
+          "seconds": 0.2482819480001126,
+          "mean_step_ms": 0.9698513593754399,
+          "examples_per_second": 1055831.8964046517,
+          "final_loss": 3.3199098110198975
+        },
+        {
+          "seconds": 0.22420215999954962,
+          "mean_step_ms": 0.8757896874982407,
+          "examples_per_second": 1169230.483776457,
+          "final_loss": 3.3199098110198975
+        },
+        {
+          "seconds": 0.24780601800011937,
+          "mean_step_ms": 0.9679922578129663,
+          "examples_per_second": 1057859.7005657617,
+          "final_loss": 3.3199098110198975
+        }
+      ],
+      "median_seconds": 0.24780601800011937,
+      "median_step_ms": 0.9679922578129663,
+      "median_examples_per_second": 1057859.7005657617
+    },
+    {
+      "mode": "file_backed",
+      "runs": [
+        {
+          "seconds": 0.24960602999999537,
+          "mean_step_ms": 0.9750235546874819,
+          "examples_per_second": 1050231.0380883222,
+          "final_loss": 3.3199098110198975
+        },
+        {
+          "seconds": 0.2284067190003043,
+          "mean_step_ms": 0.8922137460949386,
+          "examples_per_second": 1147707.0427146705,
+          "final_loss": 3.3199098110198975
+        },
+        {
+          "seconds": 0.25815605800016783,
+          "mean_step_ms": 1.0084221015631556,
+          "examples_per_second": 1015447.7955339308,
+          "final_loss": 3.3199098110198975
+        }
+      ],
+      "median_seconds": 0.24960602999999537,
+      "median_step_ms": 0.9750235546874819,
+      "median_examples_per_second": 1050231.0380883222
+    }
+  ]
+}

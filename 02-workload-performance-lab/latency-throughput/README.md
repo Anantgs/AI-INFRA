@@ -80,8 +80,8 @@ A larger batch can offer more parallel work and spread overhead across more exam
 From WSL, run the benchmark in the parent folder:
 
 ```bash
-cd /mnt/d/AI-PRACTICLES/workload-performance-lab
-../cpu-gpu-lab/.venv/bin/python benchmark.py
+cd /mnt/d/AI-PRACTICLES/02-workload-performance-lab
+../01-cpu-gpu-lab/.venv/bin/python benchmark.py
 ```
 
 The program saves a new timestamped results file under `results/` without overwriting existing reports. Compare a new run with the examples above and see how much the numbers vary.

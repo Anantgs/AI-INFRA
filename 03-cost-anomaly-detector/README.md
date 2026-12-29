@@ -5,7 +5,7 @@ This learning project trains an explainable statistical model on synthetic daily
 ## Train and run in WSL
 
 ```bash
-cd /mnt/d/AI-PRACTICLES/cost-anomaly-detector
+cd /mnt/d/AI-PRACTICLES/03-cost-anomaly-detector
 python3 train.py
 python3 server.py
 ```
