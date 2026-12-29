@@ -1,0 +1,160 @@
+{
+  "created_utc": "2026-12-29T00:08:41.425205+00:00",
+  "gpu": "NVIDIA GeForce RTX 5060 Ti",
+  "pytorch": "2.11.0+cu128",
+  "cuda_runtime": "12.8",
+  "python": "3.10.22",
+  "dataset_size": 65536,
+  "features": 256,
+  "examples_per_run": 1048576,
+  "repeats": 3,
+  "warmup_steps": 5,
+  "batch_sizes": [
+    256,
+    1024,
+    4096,
+    8192
+  ],
+  "results": [
+    {
+      "batch_size": 256,
+      "steps_per_run": 4096,
+      "runs": [
+        {
+          "seconds": 3.383494667999912,
+          "mean_step_ms": 0.826048502929666,
+          "examples_per_second": 309909.16283011186,
+          "peak_allocated_mib": 82.50634765625,
+          "peak_reserved_mib": 88.0,
+          "final_loss": 0.07686758041381836
+        },
+        {
+          "seconds": 3.411768514999949,
+          "mean_step_ms": 0.8329512976074094,
+          "examples_per_second": 307340.89824380004,
+          "peak_allocated_mib": 82.50634765625,
+          "peak_reserved_mib": 88.0,
+          "final_loss": 0.07686758041381836
+        },
+        {
+          "seconds": 3.575353095999617,
+          "mean_step_ms": 0.8728889394530315,
+          "examples_per_second": 293279.00541438226,
+          "peak_allocated_mib": 82.50634765625,
+          "peak_reserved_mib": 88.0,
+          "final_loss": 0.07686758041381836
+        }
+      ],
+      "median_seconds": 3.411768514999949,
+      "median_step_ms": 0.8329512976074094,
+      "median_examples_per_second": 307340.89824380004,
+      "peak_allocated_mib": 82.50634765625,
+      "peak_reserved_mib": 88.0
+    },
+    {
+      "batch_size": 1024,
+      "steps_per_run": 1024,
+      "runs": [
+        {
+          "seconds": 0.7804702669996004,
+          "mean_step_ms": 0.7621779951167973,
+          "examples_per_second": 1343518.189400208,
+          "peak_allocated_mib": 85.013671875,
+          "peak_reserved_mib": 90.0,
+          "final_loss": 0.530389666557312
+        },
+        {
+          "seconds": 0.7919126299998425,
+          "mean_step_ms": 0.7733521777342212,
+          "examples_per_second": 1324105.6655457164,
+          "peak_allocated_mib": 85.013671875,
+          "peak_reserved_mib": 90.0,
+          "final_loss": 0.530389666557312
+        },
+        {
+          "seconds": 0.8614805070001239,
+          "mean_step_ms": 0.8412895576173085,
+          "examples_per_second": 1217179.0208595505,
+          "peak_allocated_mib": 85.013671875,
+          "peak_reserved_mib": 90.0,
+          "final_loss": 0.530389666557312
+        }
+      ],
+      "median_seconds": 0.7919126299998425,
+      "median_step_ms": 0.7733521777342212,
+      "median_examples_per_second": 1324105.6655457164,
+      "peak_allocated_mib": 85.013671875,
+      "peak_reserved_mib": 90.0
+    },
+    {
+      "batch_size": 4096,
+      "steps_per_run": 256,
+      "runs": [
+        {
+          "seconds": 0.19742775900022025,
+          "mean_step_ms": 0.7712021835946103,
+          "examples_per_second": 5311188.281273203,
+          "peak_allocated_mib": 94.037109375,
+          "peak_reserved_mib": 110.0,
+          "final_loss": 3.3891611099243164
+        },
+        {
+          "seconds": 0.19885753200014733,
+          "mean_step_ms": 0.7767872343755755,
+          "examples_per_second": 5273001.175531149,
+          "peak_allocated_mib": 94.037109375,
+          "peak_reserved_mib": 110.0,
+          "final_loss": 3.3891611099243164
+        },
+        {
+          "seconds": 0.1872889330002181,
+          "mean_step_ms": 0.7315973945321019,
+          "examples_per_second": 5598707.746382318,
+          "peak_allocated_mib": 94.037109375,
+          "peak_reserved_mib": 110.0,
+          "final_loss": 3.3891611099243164
+        }
+      ],
+      "median_seconds": 0.19742775900022025,
+      "median_step_ms": 0.7712021835946103,
+      "median_examples_per_second": 5311188.281273203,
+      "peak_allocated_mib": 94.037109375,
+      "peak_reserved_mib": 110.0
+    },
+    {
+      "batch_size": 8192,
+      "steps_per_run": 128,
+      "runs": [
+        {
+          "seconds": 0.0859452859999692,
+          "mean_step_ms": 0.6714475468747594,
+          "examples_per_second": 12200506.26162761,
+          "peak_allocated_mib": 106.068359375,
+          "peak_reserved_mib": 130.0,
+          "final_loss": 3.7026548385620117
+        },
+        {
+          "seconds": 0.08602109499997823,
+          "mean_step_ms": 0.6720398046873299,
+          "examples_per_second": 12189754.152748989,
+          "peak_allocated_mib": 106.068359375,
+          "peak_reserved_mib": 130.0,
+          "final_loss": 3.7026548385620117
+        },
+        {
+          "seconds": 0.0874664699999812,
+          "mean_step_ms": 0.6833317968748531,
+          "examples_per_second": 11988319.638373714,
+          "peak_allocated_mib": 106.068359375,
+          "peak_reserved_mib": 130.0,
+          "final_loss": 3.7026548385620117
+        }
+      ],
+      "median_seconds": 0.08602109499997823,
+      "median_step_ms": 0.6720398046873299,
+      "median_examples_per_second": 12189754.152748989,
+      "peak_allocated_mib": 106.068359375,
+      "peak_reserved_mib": 130.0
+    }
+  ]
+}
